@@ -1,0 +1,82 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import PageContainer from "@/components/layout/PageContainer";
+import Card from "@/components/ui/Card";
+import Spinner from "@/components/ui/Spinner";
+import DiaryForm from "@/components/diary/DiaryForm";
+import AnalysisResult from "@/components/diary/AnalysisResult";
+import { EMOTION_THEMES } from "@/lib/emotion-theme";
+import { analyzeDiaryMock } from "@/services/mock-analysis";
+import type { MoodAnalysis } from "@/types/mood";
+
+type Step = "writing" | "analyzing" | "result";
+
+export default function DiaryWriter() {
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [step, setStep] = useState<Step>("writing");
+  const [analysis, setAnalysis] = useState<MoodAnalysis | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  async function runAnalysis(nextAttempt: number) {
+    setStep("analyzing");
+    const result = await analyzeDiaryMock(`${title} ${content}`, nextAttempt);
+    setAttempt(nextAttempt);
+    setAnalysis(result);
+    setStep("result");
+  }
+
+  // 더미 단계: 실제 저장 없이 메인으로 이동
+  function handleSave() {
+    router.push("/");
+  }
+
+  const pageBg =
+    step === "result" && analysis
+      ? EMOTION_THEMES[analysis.emotion].page
+      : "bg-orange-50";
+
+  return (
+    <div className={`min-h-screen transition-colors duration-700 ${pageBg}`}>
+      <PageContainer>
+        <header className="mb-6 flex items-center justify-between">
+          <Link href="/" className="text-sm text-stone-500 hover:text-stone-700">
+            ← 돌아가기
+          </Link>
+          <h1 className="text-lg font-bold text-stone-700">
+            {step === "result" ? "마음 분석 결과" : "일기 작성"}
+          </h1>
+          <span className="w-16" aria-hidden />
+        </header>
+
+        {step === "writing" && (
+          <DiaryForm
+            title={title}
+            content={content}
+            onTitleChange={setTitle}
+            onContentChange={setContent}
+            onSubmit={() => runAnalysis(0)}
+          />
+        )}
+
+        {step === "analyzing" && (
+          <Card>
+            <Spinner label="당신의 마음을 읽고 있어요..." />
+          </Card>
+        )}
+
+        {step === "result" && analysis && (
+          <AnalysisResult
+            analysis={analysis}
+            onRetry={() => runAnalysis(attempt + 1)}
+            onSave={handleSave}
+          />
+        )}
+      </PageContainer>
+    </div>
+  );
+}
