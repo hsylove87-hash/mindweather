@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import HomeHero from "@/components/diary/HomeHero";
-import DiaryList from "@/components/diary/DiaryList";
+import RecentDiaries from "@/components/diary/RecentDiaries";
 import PageContainer from "@/components/layout/PageContainer";
-import { DUMMY_DIARIES } from "@/data/dummy-diaries";
+import Spinner from "@/components/ui/Spinner";
 
 export default function Home() {
   return (
@@ -10,7 +11,9 @@ export default function Home() {
         <HomeHero />
         <section className="mt-12">
           <h2 className="mb-4 text-lg font-bold text-stone-700">최근 작성한 일기</h2>
-          <DiaryList diaries={DUMMY_DIARIES} />
+          <Suspense fallback={<Spinner label="일기를 불러오는 중..." />}>
+            <RecentDiaries />
+          </Suspense>
         </section>
       </PageContainer>
     </div>

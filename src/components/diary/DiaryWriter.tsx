@@ -9,6 +9,7 @@ import Spinner from "@/components/ui/Spinner";
 import DiaryForm from "@/components/diary/DiaryForm";
 import AnalysisResult from "@/components/diary/AnalysisResult";
 import { EMOTION_THEMES } from "@/lib/emotion-theme";
+import { ApiError, diaryApi } from "@/lib/diary-api";
 import { analyzeDiaryMock } from "@/services/mock-analysis";
 import type { MoodAnalysis } from "@/types/mood";
 
@@ -21,6 +22,8 @@ export default function DiaryWriter() {
   const [step, setStep] = useState<Step>("writing");
   const [analysis, setAnalysis] = useState<MoodAnalysis | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   async function runAnalysis(nextAttempt: number) {
     setStep("analyzing");
@@ -30,9 +33,21 @@ export default function DiaryWriter() {
     setStep("result");
   }
 
-  // 더미 단계: 실제 저장 없이 메인으로 이동
-  function handleSave() {
-    router.push("/");
+  // 더미 분석 결과를 그대로 저장 (Gemini 연동 후 실제 분석 결과로 대체)
+  async function handleSave() {
+    if (!analysis || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await diaryApi.create({ title, content, analysis });
+      router.push("/");
+      router.refresh();
+    } catch (e) {
+      setSaveError(
+        e instanceof ApiError ? [e.message, ...e.details].join(" ") : "저장에 실패했습니다.",
+      );
+      setSaving(false);
+    }
   }
 
   const pageBg =
@@ -74,6 +89,8 @@ export default function DiaryWriter() {
             analysis={analysis}
             onRetry={() => runAnalysis(attempt + 1)}
             onSave={handleSave}
+            saving={saving}
+            error={saveError}
           />
         )}
       </PageContainer>

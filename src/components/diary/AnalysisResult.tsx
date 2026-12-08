@@ -8,9 +8,17 @@ interface AnalysisResultProps {
   analysis: MoodAnalysis;
   onRetry: () => void;
   onSave: () => void;
+  saving?: boolean;
+  error?: string | null;
 }
 
-export default function AnalysisResult({ analysis, onRetry, onSave }: AnalysisResultProps) {
+export default function AnalysisResult({
+  analysis,
+  onRetry,
+  onSave,
+  saving = false,
+  error,
+}: AnalysisResultProps) {
   const theme = EMOTION_THEMES[analysis.emotion];
 
   return (
@@ -40,6 +48,7 @@ export default function AnalysisResult({ analysis, onRetry, onSave }: AnalysisRe
       <Card>
         <p className={`text-sm font-medium ${theme.text}`}>마음을 위한 한마디</p>
         <p className="mt-2 text-lg leading-relaxed text-stone-700">“{analysis.comfort}”</p>
+        <p className="mt-4 text-sm leading-relaxed text-stone-500">{analysis.description}</p>
         <p className="mt-4 flex items-center gap-2 text-xs text-stone-400">
           <span
             className="inline-block h-3 w-3 rounded-full ring-1 ring-black/10"
@@ -50,12 +59,18 @@ export default function AnalysisResult({ analysis, onRetry, onSave }: AnalysisRe
         </p>
       </Card>
 
+      {error && (
+        <p role="alert" className="rounded-2xl bg-rose-100 px-4 py-3 text-sm text-rose-800">
+          {error}
+        </p>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button variant="secondary" fullWidth onClick={onRetry}>
+        <Button variant="secondary" fullWidth onClick={onRetry} disabled={saving}>
           🔄 다시 분석하기
         </Button>
-        <Button fullWidth onClick={onSave}>
-          💾 일기 저장하기
+        <Button fullWidth onClick={onSave} disabled={saving}>
+          {saving ? "저장 중..." : "💾 일기 저장하기"}
         </Button>
       </div>
     </div>

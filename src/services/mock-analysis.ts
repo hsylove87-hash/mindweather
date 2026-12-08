@@ -3,7 +3,7 @@ import type { MoodAnalysis } from "@/types/mood";
 
 interface Preset {
   triggers: string[];
-  keywords: [string, string, string];
+  keywords: string[];
   comforts: string[];
 }
 
@@ -50,6 +50,14 @@ const PRESETS: Record<EmotionType, Preset> = {
   },
 };
 
+const DESCRIPTIONS: Record<EmotionType, string> = {
+  joy: "밝고 들뜬 기운이 느껴지는 하루예요. 좋은 일이 마음을 환하게 채우고 있어요.",
+  calm: "잔잔하고 안정된 마음 상태예요. 서두르지 않고 지금을 충분히 느끼고 있어요.",
+  sad: "마음 한켠이 가라앉아 있는 하루예요. 쓸쓸함과 그리움이 함께 느껴져요.",
+  anxious: "걱정과 긴장이 마음을 조이고 있어요. 잘 해내고 싶은 마음이 크기 때문이에요.",
+  angry: "답답함과 억울함이 쌓인 하루예요. 감정을 인정하는 것이 첫걸음이에요.",
+};
+
 const ORDER: EmotionType[] = ["calm", "joy", "sad", "anxious", "angry"];
 
 function pickEmotion(text: string): EmotionType {
@@ -71,5 +79,6 @@ export async function analyzeDiaryMock(
     emotion,
     keywords: preset.keywords,
     comfort: preset.comforts[attempt % preset.comforts.length],
+    description: DESCRIPTIONS[emotion],
   };
 }
