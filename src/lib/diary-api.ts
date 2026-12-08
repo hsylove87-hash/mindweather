@@ -1,4 +1,4 @@
-import type { CreateDiaryInput, MoodDiary, UpdateDiaryInput } from "@/types/mood";
+import type { CreateDiaryInput, MoodAnalysis, MoodDiary, UpdateDiaryInput } from "@/types/mood";
 
 export class ApiError extends Error {
   readonly details: string[];
@@ -30,6 +30,8 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 /** 브라우저에서 사용하는 일기 API 클라이언트 */
 export const diaryApi = {
+  analyze: (input: { title: string; content: string }) =>
+    request<MoodAnalysis>("/api/analyze", { method: "POST", body: JSON.stringify(input) }),
   create: (input: CreateDiaryInput) =>
     request<MoodDiary>("/api/diaries", { method: "POST", body: JSON.stringify(input) }),
   update: (id: string, input: UpdateDiaryInput) =>

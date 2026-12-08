@@ -10,7 +10,6 @@ import DiaryForm from "@/components/diary/DiaryForm";
 import AnalysisResult from "@/components/diary/AnalysisResult";
 import { EMOTION_THEMES } from "@/lib/emotion-theme";
 import { ApiError, diaryApi } from "@/lib/diary-api";
-import { analyzeDiaryMock } from "@/services/mock-analysis";
 import type { MoodAnalysis } from "@/types/mood";
 
 type Step = "writing" | "analyzing" | "result";
@@ -26,14 +25,20 @@ export default function DiaryWriter() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   async function runAnalysis(nextAttempt: number) {
+    const previousStep: Step = analysis ? "result" : "writing";
     setStep("analyzing");
-    const result = await analyzeDiaryMock(`${title} ${content}`, nextAttempt);
-    setAttempt(nextAttempt);
-    setAnalysis(result);
-    setStep("result");
+    setSaveError(null);
+    try {
+      const result = await diaryApi.analyze({ title, content });
+      setAttempt(nextAttempt);
+      setAnalysis(result);
+      setStep("result");
+    } catch (e) {
+      setSaveError(e instanceof ApiError ? e.message : "AI 분석에 실패했습니다.");
+      setStep(previousStep);
+    }
   }
 
-  // 더미 분석 결과를 그대로 저장 (Gemini 연동 후 실제 분석 결과로 대체)
   async function handleSave() {
     if (!analysis || saving) return;
     setSaving(true);
@@ -76,13 +81,20 @@ export default function DiaryWriter() {
         </header>
 
         {step === "writing" && (
-          <DiaryForm
-            title={title}
-            content={content}
-            onTitleChange={setTitle}
-            onContentChange={setContent}
-            onSubmit={() => runAnalysis(0)}
-          />
+          <>
+            {saveError && (
+              <p role="alert" className="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-600">
+                {saveError}
+              </p>
+            )}
+            <DiaryForm
+              title={title}
+              content={content}
+              onTitleChange={setTitle}
+              onContentChange={setContent}
+              onSubmit={() => runAnalysis(0)}
+            />
+          </>
         )}
 
         {step === "analyzing" && (

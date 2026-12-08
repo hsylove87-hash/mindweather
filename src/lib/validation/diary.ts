@@ -79,6 +79,24 @@ function fail(errors: string[]): never {
   throw new AppError("VALIDATION", "입력값이 올바르지 않습니다.", errors);
 }
 
+export function parseAnalysis(value: unknown): MoodAnalysis {
+  const errors: string[] = [];
+  const analysis = validateAnalysis(value, errors);
+  if (errors.length) fail(errors);
+  return analysis;
+}
+
+export function parseAnalyzeRequest(body: unknown): { title: string; content: string } {
+  if (!isObj(body)) throw new AppError("BAD_REQUEST", "요청 본문이 올바르지 않습니다.");
+  const errors: string[] = [];
+  const input = {
+    title: text(body.title, "title", 1, LIMITS.titleMax, errors),
+    content: text(body.content, "content", LIMITS.contentMin, LIMITS.contentMax, errors),
+  };
+  if (errors.length) fail(errors);
+  return input;
+}
+
 export function parseId(id: string): string {
   if (!UUID_RE.test(id)) throw new AppError("VALIDATION", "올바르지 않은 일기 ID입니다.");
   return id;
