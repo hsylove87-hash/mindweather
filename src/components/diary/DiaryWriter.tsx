@@ -40,6 +40,13 @@ export default function DiaryWriter() {
     setSaveError(null);
     try {
       await diaryApi.create({ title, content, analysis });
+      // 라우터가 이전 화면 상태를 유지하므로 다음 작성을 위해 초기화
+      setTitle("");
+      setContent("");
+      setAnalysis(null);
+      setAttempt(0);
+      setStep("writing");
+      setSaving(false);
       router.push("/");
       router.refresh();
     } catch (e) {
