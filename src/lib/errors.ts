@@ -1,4 +1,4 @@
-export type ErrorCode = "VALIDATION" | "NOT_FOUND" | "DB_ERROR" | "CONFIG" | "BAD_REQUEST" | "AI_ERROR";
+export type ErrorCode = "VALIDATION" | "NOT_FOUND" | "DB_ERROR" | "CONFIG" | "BAD_REQUEST" | "AI_ERROR" | "RATE_LIMIT";
 
 const STATUS: Record<ErrorCode, number> = {
   VALIDATION: 400,
@@ -7,6 +7,7 @@ const STATUS: Record<ErrorCode, number> = {
   DB_ERROR: 500,
   CONFIG: 500,
   AI_ERROR: 502,
+  RATE_LIMIT: 429,
 };
 
 export class AppError extends Error {
