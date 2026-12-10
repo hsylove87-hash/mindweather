@@ -2,6 +2,7 @@
 
 import Card from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { BodyField, CharCounter, TitleField } from "@/components/diary/DiaryFields";
 
 export const TITLE_MAX = 50;
 export const CONTENT_MAX = 1000;
@@ -25,55 +26,40 @@ export default function DiaryForm({
   const canSubmit = title.trim().length > 0 && content.trim().length >= CONTENT_MIN;
 
   return (
-    <Card className="animate-fade-up">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (canSubmit) onSubmit();
-        }}
-        className="flex flex-col gap-5"
-      >
-        <div>
-          <label htmlFor="title" className="mb-2 block text-sm font-medium text-stone-600">
-            제목
-          </label>
-          <input
-            id="title"
-            value={title}
-            maxLength={TITLE_MAX}
-            onChange={(e) => onTitleChange(e.target.value)}
-            placeholder="오늘을 한 줄로 표현한다면?"
-            className="w-full rounded-2xl border-0 bg-orange-50/70 px-4 py-3 text-base text-stone-800 ring-1 ring-stone-200 placeholder:text-stone-400 focus:ring-2 focus:ring-rose-300 focus:outline-none"
-          />
-        </div>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (canSubmit) onSubmit();
+      }}
+    >
+      <Card className="flex flex-col gap-8">
+        <TitleField
+          value={title}
+          onChange={onTitleChange}
+          max={TITLE_MAX}
+          label="제목"
+          placeholder="오늘을 한 줄로 표현한다면?"
+        />
+        <BodyField
+          value={content}
+          onChange={onContentChange}
+          max={CONTENT_MAX}
+          label="오늘의 이야기"
+          placeholder="오늘 있었던 일과 느낀 마음을 편하게 적어 주세요."
+        />
+        <CharCounter length={content.length} max={CONTENT_MAX} />
+      </Card>
 
-        <div>
-          <label htmlFor="content" className="mb-2 block text-sm font-medium text-stone-600">
-            오늘의 이야기
-          </label>
-          <textarea
-            id="content"
-            value={content}
-            maxLength={CONTENT_MAX}
-            onChange={(e) => onContentChange(e.target.value)}
-            rows={9}
-            placeholder="오늘 있었던 일과 느낀 마음을 편하게 적어 주세요."
-            className="w-full resize-none rounded-2xl border-0 bg-orange-50/70 px-4 py-3 text-base leading-relaxed text-stone-800 ring-1 ring-stone-200 placeholder:text-stone-400 focus:ring-2 focus:ring-rose-300 focus:outline-none"
-          />
-          <p className="mt-2 text-right text-sm text-stone-400" aria-live="polite">
-            {content.length} / {CONTENT_MAX}자
-          </p>
-        </div>
-
-        <Button type="submit" fullWidth disabled={!canSubmit}>
-          ✨ AI 감정 분석하기
+      <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink-soft">
+          {canSubmit
+            ? "다 쓰셨다면 AI가 오늘의 마음을 읽어 드려요."
+            : `제목과 ${CONTENT_MIN}자 이상의 내용을 입력하면 분석할 수 있어요.`}
+        </p>
+        <Button type="submit" disabled={!canSubmit} className="sm:min-w-48">
+          AI 감정 분석하기
         </Button>
-        {!canSubmit && (
-          <p className="-mt-2 text-center text-xs text-stone-400">
-            제목과 {CONTENT_MIN}자 이상의 내용을 입력해 주세요.
-          </p>
-        )}
-      </form>
-    </Card>
+      </div>
+    </form>
   );
 }

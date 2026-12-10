@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import PageContainer from "@/components/layout/PageContainer";
-import Card from "@/components/ui/Card";
+import PageHeader from "@/components/layout/PageHeader";
+import Alert from "@/components/ui/Alert";
 import Spinner from "@/components/ui/Spinner";
 import DiaryForm from "@/components/diary/DiaryForm";
 import AnalysisResult from "@/components/diary/AnalysisResult";
-import { EMOTION_THEMES } from "@/lib/emotion-theme";
+import TodayDate from "@/components/diary/TodayDate";
+import { skyStyle } from "@/lib/emotion-theme";
 import { ApiError, diaryApi } from "@/lib/diary-api";
 import type { MoodAnalysis } from "@/types/mood";
 
@@ -62,30 +63,27 @@ export default function DiaryWriter() {
     }
   }
 
-  const pageBg =
-    step === "result" && analysis
-      ? EMOTION_THEMES[analysis.emotion].page
-      : "bg-orange-50";
+  const showResult = step === "result" && analysis;
 
   return (
-    <div className={`min-h-screen transition-colors duration-700 ${pageBg}`}>
+    <div
+      className="min-h-screen transition-colors duration-700"
+      style={{ ...skyStyle(showResult ? analysis.emotion : undefined), color: "var(--ink)" }}
+    >
       <PageContainer>
-        <header className="mb-6 flex items-center justify-between">
-          <Link href="/" className="text-sm text-stone-500 hover:text-stone-700">
-            ← 돌아가기
-          </Link>
-          <h1 className="text-lg font-bold text-stone-700">
-            {step === "result" ? "마음 분석 결과" : "일기 작성"}
-          </h1>
-          <span className="w-16" aria-hidden />
-        </header>
+        <PageHeader backHref="/" backLabel="돌아가기">
+          <TodayDate className="text-sm text-ink-soft" />
+        </PageHeader>
 
         {step === "writing" && (
-          <>
+          <div className="mx-auto max-w-2xl">
+            <h1 className="mb-8 font-serif text-3xl leading-snug sm:text-4xl">
+              오늘의 이야기를 들려주세요
+            </h1>
             {saveError && (
-              <p role="alert" className="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-600">
-                {saveError}
-              </p>
+              <div className="mb-6">
+                <Alert>{saveError}</Alert>
+              </div>
             )}
             <DiaryForm
               title={title}
@@ -94,23 +92,27 @@ export default function DiaryWriter() {
               onContentChange={setContent}
               onSubmit={() => runAnalysis(0)}
             />
-          </>
+          </div>
         )}
 
         {step === "analyzing" && (
-          <Card>
-            <Spinner label="당신의 마음을 읽고 있어요..." />
-          </Card>
+          <div className="mx-auto max-w-2xl py-16">
+            <Spinner label="당신의 마음을 읽고 있어요" />
+            <p className="text-center text-sm text-ink-soft">잠시만 기다려 주세요.</p>
+          </div>
         )}
 
-        {step === "result" && analysis && (
-          <AnalysisResult
-            analysis={analysis}
-            onRetry={() => runAnalysis(attempt + 1)}
-            onSave={handleSave}
-            saving={saving}
-            error={saveError}
-          />
+        {showResult && (
+          <>
+            <h1 className="sr-only">마음 분석 결과</h1>
+            <AnalysisResult
+              analysis={analysis}
+              onRetry={() => runAnalysis(attempt + 1)}
+              onSave={handleSave}
+              saving={saving}
+              error={saveError}
+            />
+          </>
         )}
       </PageContainer>
     </div>

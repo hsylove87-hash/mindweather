@@ -6,15 +6,14 @@ import Spinner from "@/components/ui/Spinner";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-linear-to-b from-orange-50 via-rose-50 to-sky-50">
+    <div className="min-h-screen bg-mist">
       <PageContainer>
-        <HomeHero />
-        <section className="mt-12">
-          <h2 className="mb-4 text-lg font-bold text-stone-700">최근 작성한 일기</h2>
-          <Suspense fallback={<Spinner label="일기를 불러오는 중..." />}>
+        <div className="grid gap-14 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-20">
+          <HomeHero />
+          <Suspense fallback={<Spinner label="일기를 불러오고 있어요" />}>
             <RecentDiaries />
           </Suspense>
-        </section>
+        </div>
       </PageContainer>
     </div>
   );

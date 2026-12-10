@@ -5,11 +5,10 @@ interface CardProps {
   className?: string;
 }
 
+/** 일기 종이. 목록 카드가 아니라 글이 놓이는 면이라 그림자 없이 얇은 선만 쓴다. */
 export default function Card({ children, className = "" }: CardProps) {
   return (
-    <div
-      className={`rounded-3xl bg-white/80 p-5 shadow-sm ring-1 ring-black/5 backdrop-blur sm:p-7 ${className}`}
-    >
+    <div className={`rounded-[10px] bg-paper p-6 ring-1 ring-line sm:p-8 ${className}`}>
       {children}
     </div>
   );

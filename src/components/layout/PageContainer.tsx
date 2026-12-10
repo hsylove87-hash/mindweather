@@ -1,3 +1,5 @@
 export default function PageContainer({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 md:py-12">{children}</main>;
+  return (
+    <main className="mx-auto w-full max-w-5xl px-5 pt-6 pb-20 sm:px-8 md:pt-10">{children}</main>
+  );
 }

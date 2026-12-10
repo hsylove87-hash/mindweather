@@ -1,6 +1,7 @@
+import Alert from "@/components/ui/Alert";
 import Card from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import EmotionBadge from "@/components/diary/EmotionBadge";
+import WeatherGlyph from "@/components/diary/WeatherGlyph";
 import { EMOTION_THEMES } from "@/lib/emotion-theme";
 import type { MoodAnalysis } from "@/types/mood";
 
@@ -22,56 +23,56 @@ export default function AnalysisResult({
   const theme = EMOTION_THEMES[analysis.emotion];
 
   return (
-    <div className="animate-fade-up flex flex-col gap-4">
-      <div
-        className={`rounded-3xl ${theme.card} px-6 py-10 text-center shadow-sm transition-colors duration-700`}
-      >
-        <p className="text-sm text-stone-500">오늘의 대표 감정</p>
-        <div className="mt-2 text-6xl" aria-hidden>
-          {theme.emoji}
-        </div>
-        <div className="mt-4">
-          <EmotionBadge emotion={analysis.emotion} size="lg" />
-        </div>
-        <ul className="mt-6 flex flex-wrap justify-center gap-2">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-16">
+      {/* 하늘: 페이지 배경이 감정 색으로 바뀐 위에 감정을 크게 놓는다 */}
+      <div className="animate-sky-open" style={{ color: theme.tone }}>
+        <WeatherGlyph emotion={analysis.emotion} className="h-28 w-28 sm:h-36 sm:w-36" />
+        <h2 className="mt-6 font-serif text-6xl leading-none sm:text-7xl">{theme.label}</h2>
+        <p className="mt-4 font-serif text-xl sm:text-2xl">{theme.tagline}</p>
+        <ul className="mt-8 flex flex-wrap gap-2">
           {analysis.keywords.map((k) => (
             <li
               key={k}
-              className="rounded-full bg-white/70 px-4 py-1.5 text-sm font-medium text-stone-600"
+              className="rounded-full px-4 py-1.5 text-sm font-medium ring-1"
+              style={{ ["--tw-ring-color" as string]: `${theme.tone}55` }}
             >
               #{k}
             </li>
           ))}
         </ul>
-      </div>
-
-      <Card>
-        <p className={`text-sm font-medium ${theme.text}`}>마음을 위한 한마디</p>
-        <p className="mt-2 text-lg leading-relaxed text-stone-700">“{analysis.comfort}”</p>
-        <p className="mt-4 text-sm leading-relaxed text-stone-500">{analysis.description}</p>
-        <p className="mt-4 flex items-center gap-2 text-xs text-stone-400">
+        <p className="mt-6 flex items-center gap-2 text-xs opacity-80">
           <span
-            className="inline-block h-3 w-3 rounded-full ring-1 ring-black/10"
+            className="inline-block h-3.5 w-3.5 rounded-full ring-1 ring-black/15"
             style={{ backgroundColor: theme.hex }}
             aria-hidden
           />
           추천 배경 컬러 {theme.hex}
         </p>
-      </Card>
+      </div>
 
-      {error && (
-        <p role="alert" className="rounded-2xl bg-rose-100 px-4 py-3 text-sm text-rose-800">
-          {error}
-        </p>
-      )}
+      <div className="flex flex-col gap-6">
+        <Card className="p-7 sm:p-10">
+          <h3 className="sr-only">마음을 위한 한마디</h3>
+          <p className="font-serif text-2xl leading-[1.9] text-ink sm:text-[1.65rem]">
+            {analysis.comfort}
+          </p>
+          {analysis.description && (
+            <p className="mt-8 border-t border-line pt-6 text-sm leading-7 text-ink-soft">
+              {analysis.description}
+            </p>
+          )}
+        </Card>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button variant="secondary" fullWidth onClick={onRetry} disabled={saving}>
-          🔄 다시 분석하기
-        </Button>
-        <Button fullWidth onClick={onSave} disabled={saving}>
-          {saving ? "저장 중..." : "💾 일기 저장하기"}
-        </Button>
+        {error && <Alert>{error}</Alert>}
+
+        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+          <Button fullWidth onClick={onSave} disabled={saving}>
+            {saving ? "저장 중..." : "일기 저장하기"}
+          </Button>
+          <Button variant="secondary" fullWidth onClick={onRetry} disabled={saving}>
+            다시 분석하기
+          </Button>
+        </div>
       </div>
     </div>
   );

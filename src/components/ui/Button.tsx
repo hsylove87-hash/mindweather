@@ -4,12 +4,12 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 type Variant = "primary" | "secondary";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-rose-300 text-rose-950 hover:bg-rose-400 disabled:hover:bg-rose-300",
-  secondary: "bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-50",
+  primary: "bg-ink text-white hover:bg-ink/85",
+  secondary: "bg-transparent text-ink ring-1 ring-ink/25 hover:bg-ink/5",
 };
 
 const BASE =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

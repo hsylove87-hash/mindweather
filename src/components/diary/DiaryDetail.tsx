@@ -1,20 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageContainer from "@/components/layout/PageContainer";
+import PageHeader from "@/components/layout/PageHeader";
+import Alert from "@/components/ui/Alert";
 import Card from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import EmotionBadge from "@/components/diary/EmotionBadge";
+import WeatherGlyph from "@/components/diary/WeatherGlyph";
+import { BodyField, CharCounter, TitleField } from "@/components/diary/DiaryFields";
 import { CONTENT_MAX, CONTENT_MIN, TITLE_MAX } from "@/components/diary/DiaryForm";
 import { ApiError, diaryApi } from "@/lib/diary-api";
 import { formatFullDate } from "@/lib/date";
-import { EMOTION_THEMES } from "@/lib/emotion-theme";
+import { EMOTION_THEMES, skyStyle } from "@/lib/emotion-theme";
 import type { MoodDiary } from "@/types/mood";
-
-const FIELD =
-  "w-full rounded-2xl border-0 bg-orange-50/70 px-4 py-3 text-base text-stone-800 ring-1 ring-stone-200 focus:ring-2 focus:ring-rose-300 focus:outline-none";
 
 export default function DiaryDetail({ diary: initial }: { diary: MoodDiary }) {
   const router = useRouter();
@@ -57,110 +56,103 @@ export default function DiaryDetail({ diary: initial }: { diary: MoodDiary }) {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-700 ${theme.page}`}>
+    <div
+      className="min-h-screen transition-colors duration-700"
+      style={{ ...skyStyle(analysis.emotion), color: "var(--ink)" }}
+    >
       <PageContainer>
-        <header className="mb-6 flex items-center justify-between">
-          <Link href="/" className="text-sm text-stone-500 hover:text-stone-700">
-            ← 목록으로
-          </Link>
-          <time className="text-sm text-stone-500">{formatFullDate(diary.createdAt)}</time>
-        </header>
+        <PageHeader backHref="/" backLabel="목록으로">
+          <time style={{ color: theme.tone }}>{formatFullDate(diary.createdAt)}</time>
+        </PageHeader>
 
-        <div className="animate-fade-up flex flex-col gap-4">
-          <div className={`rounded-3xl ${theme.card} px-6 py-8 text-center shadow-sm`}>
-            <div className="text-5xl" aria-hidden>
-              {theme.emoji}
-            </div>
-            <div className="mt-3">
-              <EmotionBadge emotion={analysis.emotion} size="lg" />
-            </div>
-            <ul className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:gap-16">
+          <div
+            className="animate-sky-open lg:sticky lg:top-12"
+            style={{ color: theme.tone }}
+          >
+            <WeatherGlyph emotion={analysis.emotion} className="h-24 w-24 sm:h-32 sm:w-32" />
+            <p className="mt-5 font-serif text-5xl leading-none sm:text-6xl">{theme.label}</p>
+            <p className="mt-3 font-serif text-lg sm:text-xl">{theme.tagline}</p>
+            <ul className="mt-6 flex flex-wrap gap-2">
               {analysis.keywords.map((k) => (
-                <li key={k} className="rounded-full bg-white/70 px-4 py-1.5 text-sm text-stone-600">
+                <li
+                  key={k}
+                  className="rounded-full px-4 py-1.5 text-sm font-medium ring-1"
+                  style={{ ["--tw-ring-color" as string]: `${theme.tone}55` }}
+                >
                   #{k}
                 </li>
               ))}
             </ul>
             {analysis.description && (
-              <p className="mt-4 text-sm leading-relaxed text-stone-600">{analysis.description}</p>
+              <p className="mt-6 max-w-sm text-sm leading-7 opacity-90">{analysis.description}</p>
             )}
           </div>
 
-          <Card>
-            {editing ? (
-              <div className="flex flex-col gap-4">
-                <input
-                  value={title}
-                  maxLength={TITLE_MAX}
-                  onChange={(e) => setTitle(e.target.value)}
-                  aria-label="제목"
-                  className={FIELD}
-                />
-                <div>
-                  <textarea
+          <div className="flex flex-col gap-6">
+            <Card className="p-7 sm:p-10">
+              {editing ? (
+                <div className="flex flex-col gap-8">
+                  <TitleField value={title} onChange={setTitle} max={TITLE_MAX} label="제목" />
+                  <BodyField
                     value={content}
-                    maxLength={CONTENT_MAX}
-                    onChange={(e) => setContent(e.target.value)}
-                    rows={9}
-                    aria-label="내용"
-                    className={`${FIELD} resize-none leading-relaxed`}
+                    onChange={setContent}
+                    max={CONTENT_MAX}
+                    label="내용"
+                    rows={10}
                   />
-                  <p className="mt-1 text-right text-sm text-stone-400">
-                    {content.length} / {CONTENT_MAX}자
-                  </p>
+                  <CharCounter length={content.length} max={CONTENT_MAX} />
                 </div>
-              </div>
-            ) : (
-              <>
-                <h1 className="text-xl font-bold text-stone-800">{diary.title}</h1>
-                <p className="mt-3 leading-relaxed whitespace-pre-wrap text-stone-600">
-                  {diary.content}
-                </p>
-              </>
-            )}
-          </Card>
+              ) : (
+                <>
+                  <h1 className="font-serif text-3xl leading-snug">{diary.title}</h1>
+                  <p className="ruled mt-8 font-serif text-lg whitespace-pre-wrap">
+                    {diary.content}
+                  </p>
+                </>
+              )}
+            </Card>
 
-          <Card>
-            <p className={`text-sm font-medium ${theme.text}`}>마음을 위한 한마디</p>
-            <p className="mt-2 text-lg leading-relaxed text-stone-700">“{analysis.comfort}”</p>
-          </Card>
+            <Card className="p-7 sm:p-10">
+              <h2 className="sr-only">마음을 위한 한마디</h2>
+              <p className="font-serif text-xl leading-[1.9] sm:text-2xl sm:leading-[1.9]">
+                {analysis.comfort}
+              </p>
+            </Card>
 
-          {error && (
-            <p role="alert" className="rounded-2xl bg-rose-100 px-4 py-3 text-sm text-rose-800">
-              {error}
-            </p>
-          )}
+            {error && <Alert>{error}</Alert>}
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            {editing ? (
-              <>
-                <Button
-                  variant="secondary"
-                  fullWidth
-                  disabled={busy}
-                  onClick={() => {
-                    setEditing(false);
-                    setTitle(diary.title);
-                    setContent(diary.content);
-                    setError(null);
-                  }}
-                >
-                  취소
-                </Button>
-                <Button fullWidth disabled={busy || !canSave} onClick={save}>
-                  {busy ? "저장 중..." : "수정 저장"}
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="secondary" fullWidth disabled={busy} onClick={remove}>
-                  🗑️ 삭제
-                </Button>
-                <Button fullWidth disabled={busy} onClick={() => setEditing(true)}>
-                  ✏️ 수정하기
-                </Button>
-              </>
-            )}
+            <div className="flex flex-col gap-3 sm:flex-row-reverse">
+              {editing ? (
+                <>
+                  <Button fullWidth disabled={busy || !canSave} onClick={save}>
+                    {busy ? "저장 중..." : "수정 저장"}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    fullWidth
+                    disabled={busy}
+                    onClick={() => {
+                      setEditing(false);
+                      setTitle(diary.title);
+                      setContent(diary.content);
+                      setError(null);
+                    }}
+                  >
+                    취소
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button fullWidth disabled={busy} onClick={() => setEditing(true)}>
+                    수정하기
+                  </Button>
+                  <Button variant="secondary" fullWidth disabled={busy} onClick={remove}>
+                    삭제하기
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </PageContainer>

@@ -1,16 +1,19 @@
+/** 숨 쉬듯 커졌다 작아지는 원. 분석을 기다리는 동안 마음을 가라앉히는 용도 */
 export default function Spinner({ label }: { label?: string }) {
   return (
-    <div role="status" className="flex flex-col items-center gap-4 py-10">
-      <div className="flex gap-2" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="h-3 w-3 animate-bounce rounded-full bg-rose-300"
-            style={{ animationDelay: `${i * 150}ms` }}
-          />
-        ))}
+    <div role="status" className="flex flex-col items-center gap-6 py-12">
+      <div className="relative h-16 w-16" aria-hidden>
+        <span className="animate-breathe absolute inset-0 rounded-full bg-ink/10" />
+        <span
+          className="animate-breathe absolute inset-3 rounded-full bg-ink/20"
+          style={{ animationDelay: "0.4s" }}
+        />
+        <span
+          className="animate-breathe absolute inset-6 rounded-full bg-ink/40"
+          style={{ animationDelay: "0.8s" }}
+        />
       </div>
-      {label && <p className="text-sm text-stone-500">{label}</p>}
+      {label && <p className="font-serif text-lg text-ink-soft">{label}</p>}
     </div>
   );
 }
